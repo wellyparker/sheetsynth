@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SheetSynth — the spreadsheet that makes music</title>
+<meta name="description" content="SheetSynth is a Frankenstein fusion: a spreadsheet that is also a music step-sequencer. Compose with cells and formulas, hear it synthesized live in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f172a'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%234ade80'%3E%23%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="app-header">
+    <div class="brand">
+      <h1>Sheet<span>Synth</span></h1>
+      <p class="tagline">The spreadsheet that makes music. Compose with cells. Generate with formulas.</p>
+    </div>
+    <div class="header-actions">
+      <label class="preset-label" for="presetSelect">Preset</label>
+      <select id="presetSelect" aria-label="Load a preset song"></select>
+      <button id="exportBtn" class="btn" title="Download the song as JSON">Export</button>
+      <button id="importBtn" class="btn" title="Load a song from a JSON file">Import</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button id="shareBtn" class="btn" title="Copy a link that contains this song">Share link</button>
+      <button id="clearBtn" class="btn btn-danger" title="Clear the whole grid">Clear</button>
+    </div>
+  </header>
+  <p id="presetDesc" class="preset-desc"></p>
+
+  <section class="transport" aria-label="Transport controls">
+    <button id="playBtn" class="btn btn-play" aria-label="Play or stop">▶ Play</button>
+    <div class="control">
+      <label for="bpmRange">Tempo</label>
+      <input type="range" id="bpmRange" min="60" max="180" step="1" value="112">
+      <input type="number" id="bpmValue" min="60" max="180" step="1" value="112" aria-label="Beats per minute">
+      <span class="unit">BPM</span>
+    </div>
+    <div class="control">
+      <label for="swingRange">Swing</label>
+      <input type="range" id="swingRange" min="0" max="75" step="1" value="0">
+      <span id="swingValue" class="unit">0%</span>
+    </div>
+    <div class="control">
+      <label for="volRange">Volume</label>
+      <input type="range" id="volRange" min="0" max="100" step="1" value="80">
+      <span id="volValue" class="unit">80%</span>
+    </div>
+  </section>
+
+  <section class="formula-bar" aria-label="Formula bar">
+    <span id="formulaAddr" class="formula-addr">A1</span>
+    <input type="text" id="formulaInput" placeholder='Type a formula, e.g. =euclid(5,16) — or a note like C4' autocomplete="off" spellcheck="false">
+    <button id="formulaApply" class="btn" title="Apply to the selected row">Apply</button>
+  </section>
+  <div class="formula-hints" aria-label="Example formulas">
+    <span>Try:</span>
+    <button class="chip" data-formula="=euclid(5,16)">=euclid(5,16)</button>
+    <button class="chip" data-formula="=arp(C major)">=arp(C major)</button>
+    <button class="chip" data-formula="=seq(C4 E4 G4 C5)">=seq(C4 E4 G4 C5)</button>
+    <button class="chip" data-formula="=scale(A minor)">=scale(A minor)</button>
+    <button class="chip" data-formula="=rand(0.5)">=rand(0.5)</button>
+    <button class="chip" data-formula="=repeat(C4,4)">=repeat(C4,4)</button>
+    <button class="chip" data-formula="=invert()">=invert()</button>
+    <button class="chip" data-formula="=clear()">=clear()</button>
+  </div>
+
+  <main class="grid-wrap">
+    <div id="grid" class="grid" role="grid" aria-label="Sequencer grid"></div>
+  </main>
+
+  <footer class="status-bar">
+    <span id="stepIndicator" class="step-indicator">Step –</span>
+    <span id="statusText" class="status-text">Welcome to SheetSynth — press Play, or pick a preset.</span>
+    <span class="shortcuts">Arrows: move &nbsp;·&nbsp; Click: toggle &nbsp;·&nbsp; Type a note (C4) to set a cell &nbsp;·&nbsp; Space: play/stop</span>
+  </footer>
+
+</div>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

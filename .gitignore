@@ -1,0 +1,19 @@
+# Dependencies (none expected — the app is zero-dependency)
+node_modules/
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Local env / secrets — never commit these
+.env
+.env.*
+*.pem
+*.key
+
+# NOTE: .kiro/ is intentionally NOT ignored — Kiroween requires the
+# /.kiro directory (specs, steering, hooks) at the repo root.

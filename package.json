@@ -1,0 +1,1 @@
+{"description":"SheetSynth — the spreadsheet that makes music. A Frankenstein fusion of a spreadsheet and a music step-sequencer, built for Kiroween 2026.","license":"MIT","name":"sheetsynth","private":true,"scripts":{"start":"python3 -m http.server 8000","test":"node --test"},"type":"module","version":"1.0.0"}

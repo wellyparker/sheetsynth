@@ -1,0 +1,1 @@
+{"hooks":[{"action":{"command":"npm test","type":"command"},"description":"Runs the Node test suite whenever a JS file under js/ or tests/ is saved by the agent.","enabled":true,"matcher":"^(js|tests)/.*\\.js$","name":"Run unit tests on save","trigger":"PostFileSave"}],"version":"v1"}
