@@ -191,6 +191,72 @@ test("failed formulas leave the grid unchanged", () => {
   assert.equal(JSON.stringify(t.cells), before);
 });
 
+// ------------------------------------------------------- humanize ---
+
+test("=humanize nudges velocity of active cells", () => {
+  const t = melodicTrack();
+  runFormula(t, "=repeat(C4,4)");
+  // Set all active cells to a known velocity before humanizing.
+  t.cells.forEach((c) => { if (c.on) c.vel = 0.8; });
+  const alwaysHalf = () => 0.5; // nudge = (0.5 * 2 - 1) * amount = 0 when rng() = 0.5
+  const r = runFormula(t, "=humanize(0.2)", alwaysHalf);
+  assert.equal(r.ok, true);
+  // rng = 0.5 → nudge = 0 → vel stays 0.8
+  assert.ok(t.cells.filter((c) => c.on).every((c) => Math.abs(c.vel - 0.8) < 0.001));
+  // Off cells must remain unaffected.
+  assert.ok(t.cells.filter((c) => !c.on).every((c) => c.vel === 0.9));
+});
+
+test("=humanize clamps velocity to [0.1, 1]", () => {
+  const t = melodicTrack();
+  runFormula(t, "=repeat(C4,1)"); // every step on
+  t.cells.forEach((c) => { if (c.on) c.vel = 0.05; });
+  const alwaysLow = () => 0; // nudge = (0 * 2 - 1) * 1 = -1
+  runFormula(t, "=humanize(1)", alwaysLow);
+  // 0.05 - 1 would be -0.95, clamped to 0.1
+  assert.ok(t.cells.filter((c) => c.on).every((c) => c.vel >= 0.1));
+});
+
+test("=humanize rejects amount out of range", () => {
+  assert.equal(runFormula(melodicTrack(), "=humanize(2)").ok, false);
+  assert.equal(runFormula(melodicTrack(), "=humanize(-0.1)").ok, false);
+  assert.equal(runFormula(melodicTrack(), "=humanize(abc)").ok, false);
+});
+
+test("=humanize on an empty track succeeds with 0 changed cells", () => {
+  const t = melodicTrack();
+  const r = runFormula(t, "=humanize(0.3)");
+  assert.equal(r.ok, true);
+  assert.match(r.message, /0 cells/);
+});
+
+// ----------------------------------------------------------- fill ---
+
+test("=fill places a note every N steps (alias for =repeat)", () => {
+  const t = melodicTrack();
+  const r = runFormula(t, "=fill(E4,4)");
+  assert.equal(r.ok, true);
+  assert.equal(t.cells.filter((c) => c.on).length, 4);
+  assert.equal(t.cells[0].note, "E4");
+  assert.equal(t.cells[4].note, "E4");
+  assert.equal(t.cells[1].on, false);
+});
+
+test("=fill with invalid note returns error", () => {
+  assert.equal(runFormula(melodicTrack(), "=fill(Z9,4)").ok, false);
+});
+
+test("=fill with step 0 returns error", () => {
+  assert.equal(runFormula(melodicTrack(), "=fill(C4,0)").ok, false);
+});
+
+test("=fill works on a drum track", () => {
+  const t = drumTrack();
+  const r = runFormula(t, "=fill(x,2)");
+  assert.equal(r.ok, true);
+  assert.equal(t.cells.filter((c) => c.on).length, 8); // every 2 steps = 8 hits
+});
+
 // ------------------------------------------------------------ state ---
 
 test("state serializes and deserializes losslessly", () => {

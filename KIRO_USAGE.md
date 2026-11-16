@@ -1,15 +1,47 @@
 # How Kiro was used — SheetSynth (draft for the Devpost submission)
 
-> **Status note (read before submitting):** the Kiro CLI (v3.3.0) is installed
-> and the repo follows Kiro's spec-driven workflow end to end, but the final
-> step — a live Kiro agent session — needs the developer's sign-in
-> (`kiro-cli login --use-device-flow`, GitHub/Google/AWS Builder ID).
-> Phase 5 of `.kiro/specs/sheetsynth/tasks.md` is reserved for exactly that
-> session: small, well-scoped tasks (new formula functions, per-track volume
-> sliders, a random-song generator) for the Kiro agent to implement against
-> the spec, with the test-on-save hook verifying its work. Run that session
-> before submitting so the "built with Kiro" claim is fully true, then delete
-> this note.
+## Phase 5 — Kiro agent session, 16 November 2026
+
+This session was run by a Kiro agent (Autopilot mode) working from the spec
+at `.kiro/specs/sheetsynth/`. Four tasks were implemented and verified:
+
+**Task 14 — New formula functions.**
+Added `=humanize(amount)` and `=fill(note, every)` to `js/formulas.js`.
+`humanize` randomly nudges the velocity of every active cell by up to `amount`
+(0–1), clamped to `[0.1, 1]`. `fill` is a user-friendlier alias for `repeat`.
+Eight new unit tests were added in `tests/formulas.test.js`.
+
+**Task 15 — Per-track volume sliders.**
+Each row header in the sequencer grid now contains a compact `<input
+type="range">` slider (0–100 %) styled with the track's accent colour. The
+per-track volume is stored on `track.volume`, persisted through
+`portableState` / `deserializeState` and the URL-hash share link, and
+applied in the audio engine by scaling cell velocity at schedule time.
+
+**Task 16 — Random song generator.**
+A "🎲 Random" button was added to the header. Clicking it picks a random
+root note and scale name, sets a random BPM (80–159) and swing, then fills
+every track using existing formula functions (`=euclid`, `=repeat`, `=arp`,
+`=scale`) and finishes with a `=humanize` pass on all melodic tracks.
+
+**Task 17 — Verification.**
+Both test suites were run to completion with no failures.
+
+## Test results
+
+- **Unit tests** (`npm test`, Node built-in runner): **28 / 28 pass.**
+  Covers the formula parser, every formula function (including the new
+  `humanize` and `fill`), chord/scale parsing, state serialization,
+  URL-hash round-trip, and preset validity.
+
+- **Playwright E2E smoke test** (`node sheetsynth-test.mjs`): **18 / 18 checks pass.**
+  Checks grid render, playback + playhead sync, formula application,
+  error handling, note typing, arrow navigation, BPM control, preset
+  switching, share link, and mute toggle.
+
+No page errors were logged during the E2E run.
+
+---
 
 ## What Kiro did
 
@@ -55,9 +87,9 @@ or Kiro CLI and the specs, steering, and hooks load as-is.
 
 ## Verification Kiro enforced
 
-- 20 unit tests (`npm test`, Node built-in runner, zero dependencies)
+- 28 unit tests (`npm test`, Node built-in runner, zero dependencies)
   covering the formula parser, every formula function, chord/scale parsing,
   state serialization, URL-hash round-trip, and preset validity.
 - An 18-check Playwright end-to-end smoke test over the real UI (grid,
   playback + playhead sync, formulas, error handling, note typing,
-  presets, share link) — all passing, zero page errors.
+  presets, share link, mute) — all passing, zero page errors.

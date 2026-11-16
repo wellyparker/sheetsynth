@@ -6,6 +6,7 @@ import { STEPS, parseNote, midiToNote } from "./state.js";
 
 export const FORMULA_NAMES = [
   "seq", "arp", "scale", "euclid", "rand", "repeat", "clear", "shift", "invert",
+  "humanize", "fill",
 ];
 
 const CHORD_INTERVALS = {
@@ -245,6 +246,38 @@ function applyInvert(track) {
 }
 
 /**
+ * =humanize(amount) — nudge each active cell's velocity by a random amount.
+ * amount is 0-1; e.g. 0.2 varies velocity ±20% of its current value.
+ * Cells that are off are unaffected. Velocities are clamped to [0.1, 1].
+ */
+function applyHumanize(track, rawArgs, rng) {
+  const amount = parseFloat(rawArgs);
+  if (Number.isNaN(amount) || amount < 0 || amount > 1) {
+    return { ok: false, error: "=humanize needs an amount 0-1, e.g. =humanize(0.2)" };
+  }
+  let count = 0;
+  for (let s = 0; s < STEPS; s++) {
+    const cell = track.cells[s];
+    if (!cell.on) continue;
+    const base = typeof cell.vel === "number" ? cell.vel : 0.9;
+    // nudge: uniform in [-amount, +amount]
+    const nudge = (rng() * 2 - 1) * amount;
+    cell.vel = Math.min(1, Math.max(0.1, base + nudge));
+    count++;
+  }
+  return { ok: true, message: `Humanized ${count} cells (±${Math.round(amount * 100)}%)` };
+}
+
+/**
+ * =fill(note, every) — alias for =repeat, filling every Nth step with a note.
+ * Provided as a user-friendlier alias: "fill the grid with C4 every 2 steps".
+ */
+function applyFill(track, rawArgs) {
+  // Delegate to repeat — same semantics, different name.
+  return applyRepeat(track, rawArgs);
+}
+
+/**
  * Apply a parsed formula to a track row.
  * @param {object} track - track object with `cells` and `type`
  * @param {{name: string, rawArgs: string}} formula - from parseFormula
@@ -262,6 +295,8 @@ export function applyFormula(track, formula, rng = Math.random) {
     case "clear": return applyClear(track);
     case "shift": return applyShift(track, formula.rawArgs);
     case "invert": return applyInvert(track);
+    case "humanize": return applyHumanize(track, formula.rawArgs, rng);
+    case "fill": return applyFill(track, formula.rawArgs);
     default: return { ok: false, error: `Unknown function "${formula.name}"` };
   }
 }

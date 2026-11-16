@@ -12,7 +12,7 @@
   --accent-dim: #166534;
   --danger: #f87171;
   --cell-size: 44px;
-  --row-head: 148px;
+  --row-head: 168px;
 }
 
 * { box-sizing: border-box; }
@@ -89,6 +89,8 @@ html, body {
 .btn:hover { border-color: var(--accent); }
 
 .btn-danger:hover { border-color: var(--danger); color: var(--danger); }
+
+.btn-random:hover { border-color: #a78bfa; color: #a78bfa; }
 
 .btn-play {
   background: var(--accent);
@@ -259,6 +261,13 @@ select:focus, input:focus, button:focus-visible {
 .mini-btn.active-m { background: var(--danger); color: #fff; border-color: var(--danger); }
 .mini-btn.active-s { background: var(--accent); color: #052e16; border-color: var(--accent); }
 
+.track-vol {
+  width: 44px;
+  accent-color: var(--tc, var(--accent));
+  flex: none;
+  cursor: pointer;
+}
+
 .cell {
   display: flex;
   align-items: center;
@@ -323,6 +332,7 @@ select:focus, input:focus, button:focus-visible {
 .shortcuts { color: var(--muted); font-size: 12px; }
 
 @media (max-width: 720px) {
-  :root { --row-head: 104px; --cell-size: 38px; }
+  :root { --row-head: 120px; --cell-size: 38px; }
   .shortcuts { display: none; }
+  .track-vol { width: 32px; }
 }

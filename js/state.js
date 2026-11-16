@@ -74,6 +74,7 @@ export function createTrack(def) {
     defaultNote: def.defaultNote,
     muted: false,
     solo: false,
+    volume: 1.0,
     cells: createEmptyCells(),
   };
 }
@@ -106,6 +107,7 @@ export function portableState(state) {
       id: t.id,
       muted: !!t.muted,
       solo: !!t.solo,
+      volume: typeof t.volume === "number" ? t.volume : 1.0,
       cells: t.cells.map((c) => ({
         on: !!c.on,
         note: c.note,
@@ -138,6 +140,7 @@ export function deserializeState(data) {
       }
       dst.muted = !!src.muted;
       dst.solo = !!src.solo;
+      dst.volume = typeof src.volume === "number" ? Math.min(1, Math.max(0, src.volume)) : 1.0;
       for (let s = 0; s < STEPS; s++) {
         const c = src.cells[s] || {};
         const note = typeof c.note === "string" && parseNote(c.note) !== null ? c.note : null;

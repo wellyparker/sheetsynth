@@ -117,7 +117,8 @@ export class AudioEngine {
 
   playVoice(track, cell, time) {
     const ctx = this.ctx;
-    const vel = cell.vel || 0.9;
+    const trackVol = typeof track.volume === "number" ? track.volume : 1.0;
+    const vel = (cell.vel || 0.9) * trackVol;
     switch (track.id) {
       case "kick": this.kick(time, vel); break;
       case "snare": this.snare(time, vel); break;

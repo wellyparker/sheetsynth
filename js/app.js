@@ -24,6 +24,7 @@ function replaceState(next) {
   for (let i = 0; i < state.tracks.length; i++) {
     state.tracks[i].muted = next.tracks[i].muted;
     state.tracks[i].solo = next.tracks[i].solo;
+    state.tracks[i].volume = typeof next.tracks[i].volume === "number" ? next.tracks[i].volume : 1.0;
     state.tracks[i].cells = next.tracks[i].cells;
   }
 }
@@ -104,6 +105,7 @@ function renderGrid() {
       <span class="track-name">${r + 1} ${track.name}</span>
       <button class="mini-btn${track.muted ? " active-m" : ""}" data-action="mute" data-row="${r}" title="Mute ${track.name}" aria-label="Mute ${track.name}">M</button>
       <button class="mini-btn${track.solo ? " active-s" : ""}" data-action="solo" data-row="${r}" title="Solo ${track.name}" aria-label="Solo ${track.name}">S</button>
+      <input type="range" class="track-vol" min="0" max="100" step="1" value="${Math.round((track.volume ?? 1) * 100)}" data-action="vol" data-row="${r}" title="${track.name} volume" aria-label="${track.name} volume (${Math.round((track.volume ?? 1) * 100)}%)">
     </div>`;
     for (let c = 0; c < STEPS; c++) {
       const cell = track.cells[c];
@@ -251,6 +253,81 @@ function importSong(file) {
   reader.readAsText(file);
 }
 
+// -------------------------------------------------- random song ---
+
+const RANDOM_SCALES = [
+  "C major", "A minor", "D dorian", "G mixolydian",
+  "E minor", "F major", "B minor", "Bb major",
+  "D minor", "G major", "C dorian", "A major",
+];
+
+const RANDOM_ROOTS = ["C", "D", "E", "F", "G", "A", "B"];
+const RANDOM_SCALE_NAMES = ["major", "minor", "dorian", "mixolydian", "pentatonic"];
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function generateRandomSong() {
+  const root = pick(RANDOM_ROOTS);
+  const scaleName = pick(RANDOM_SCALE_NAMES);
+  const scaleStr = `${root} ${scaleName}`;
+  const bpm = 80 + Math.floor(Math.random() * 80); // 80-159
+  const swing = Math.random() < 0.5 ? 0 : Math.round(Math.random() * 25) / 100; // 0 or 0.01-0.25
+
+  // Reset the grid and transport.
+  const fresh = createDefaultState();
+  state.bpm = bpm;
+  state.swing = swing;
+  state.tracks.forEach((t, i) => {
+    t.cells = fresh.tracks[i].cells;
+    t.muted = false;
+    t.solo = false;
+    t.volume = 1.0;
+  });
+
+  const tr = (id) => state.tracks.find((t) => t.id === id);
+
+  // Drums: Euclidean rhythms.
+  runFormula(tr("kick"), pick(["=euclid(4,16)", "=euclid(3,16)", "=euclid(5,16)"]));
+  runFormula(tr("snare"), pick(["=repeat(C4,4)", "=euclid(2,16)", "=euclid(3,16)"]));
+  runFormula(tr("hat"), pick(["=euclid(8,16)", "=euclid(12,16)", "=euclid(16,16)"]));
+
+  // Bass: root on the downbeats.
+  runFormula(tr("bass"), `=repeat(${root}2,4)`);
+
+  // Lead: arp or scale run.
+  const chordQuality = scaleName === "pentatonic" ? "major" : scaleName;
+  runFormula(tr("lead"), pick([
+    `=arp(${root} ${chordQuality})`,
+    `=scale(${scaleStr})`,
+  ]));
+
+  // Pluck: sparser pattern.
+  runFormula(tr("pluck"), pick([`=euclid(5,16)`, `=repeat(${root}5,3)`]));
+  // Set a scale note if euclid was used (pluck is melodic, needs a note).
+  if (!tr("pluck").cells.some((c) => c.on && c.note)) {
+    runFormula(tr("pluck"), `=scale(${scaleStr})`);
+  }
+
+  // Pad: whole-note hits.
+  runFormula(tr("pad"), `=repeat(${root}3,8)`);
+
+  // Arp: fast arpeggio.
+  runFormula(tr("arp"), `=arp(${root} ${chordQuality})`);
+
+  // Humanize all melodic tracks slightly.
+  const humanizeAmt = (0.1 + Math.random() * 0.2).toFixed(2);
+  for (const t of state.tracks) {
+    if (t.type === "melodic") runFormula(t, `=humanize(${humanizeAmt})`);
+  }
+
+  currentPresetId = "";
+  render();
+  autosave();
+  setStatus(`🎲 Random song: ${scaleStr}, ${bpm} BPM${swing > 0 ? `, swing ${Math.round(swing * 100)}%` : ""}.`);
+}
+
 // ------------------------------------------------------------ events ---
 
 gridEl.addEventListener("click", (e) => {
@@ -276,6 +353,16 @@ gridEl.addEventListener("click", (e) => {
   currentPresetId = "";
   autosave();
   render();
+});
+
+gridEl.addEventListener("input", (e) => {
+  const slider = e.target.closest(".track-vol");
+  if (!slider) return;
+  const track = state.tracks[+slider.dataset.row];
+  track.volume = +slider.value / 100;
+  // Update aria-label to reflect new value without full re-render.
+  slider.setAttribute("aria-label", `${track.name} volume (${slider.value}%)`);
+  autosave();
 });
 
 playBtn.addEventListener("click", togglePlay);
@@ -331,6 +418,7 @@ $("importFile").addEventListener("change", (e) => {
   e.target.value = "";
 });
 $("shareBtn").addEventListener("click", shareLink);
+$("randomBtn").addEventListener("click", generateRandomSong);
 $("clearBtn").addEventListener("click", () => {
   if (!window.confirm("Clear the whole grid?")) return;
   const fresh = createDefaultState();

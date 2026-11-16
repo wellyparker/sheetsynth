@@ -64,11 +64,11 @@ The tasks below are intentionally left open for a genuine Kiro agent session
 after the user signs in with `kiro-cli login --use-device-flow`. They are
 small, well-scoped, and safe for an agent to implement against this spec:
 
-- [ ] 14. Add a second formula function family: `=humanize(amount)` (random
+- [x] 14. Add a second formula function family: `=humanize(amount)` (random
       velocity/timing variation) and `=fill(note, every)` (alias polish).
       Add unit tests. _Requirement: 4.x_
-- [ ] 15. Add per-track volume sliders in the row headers. _Requirement: 3.4_
-- [ ] 16. Add a "random song" generator button that composes a full grid from
+- [x] 15. Add per-track volume sliders in the row headers. _Requirement: 3.4_
+- [x] 16. Add a "random song" generator button that composes a full grid from
       formulas + a random scale. _Requirement: 5.1_
-- [ ] 17. Run the full test suite and the E2E smoke test via Kiro hooks and
+- [x] 17. Run the full test suite and the E2E smoke test via Kiro hooks and
       confirm both pass; record the results in `KIRO_USAGE.md`.
