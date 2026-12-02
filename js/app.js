@@ -10,6 +10,7 @@ import {
 import { runFormula } from "./formulas.js";
 import { AudioEngine } from "./audio.js";
 import { PRESETS, getPreset, applyPreset } from "./presets.js";
+import { buildMidi } from "./midi.js";
 
 // ------------------------------------------------------------ state ---
 
@@ -232,6 +233,17 @@ function exportSong() {
   setStatus("Song exported as JSON.");
 }
 
+function exportMidi() {
+  const bytes = buildMidi(state);
+  const blob = new Blob([bytes], { type: "audio/midi" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sheetsynth-song.mid";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus("Song exported as MIDI (.mid).");
+}
+
 function importSong(file) {
   const reader = new FileReader();
   reader.onload = () => {
@@ -412,6 +424,7 @@ document.querySelectorAll(".chip").forEach((chip) => {
 });
 
 $("exportBtn").addEventListener("click", exportSong);
+$("midiBtn").addEventListener("click", exportMidi);
 $("importBtn").addEventListener("click", () => $("importFile").click());
 $("importFile").addEventListener("change", (e) => {
   if (e.target.files[0]) importSong(e.target.files[0]);
@@ -493,6 +506,30 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+// ---------------------------------------------------------------- onboarding ---
+
+const ONBOARDING_KEY = "sheetsynth-onboarding-dismissed-v1";
+
+function initOnboarding() {
+  const bar = $("onboardingBar");
+  if (!bar) return;
+  try {
+    const dismissed = typeof localStorage !== "undefined" && localStorage.getItem(ONBOARDING_KEY);
+    if (dismissed) return; // already dismissed — keep hidden
+  } catch { /* storage unavailable */ }
+  bar.hidden = false;
+}
+
+$("onboardingDismiss").addEventListener("click", () => {
+  const bar = $("onboardingBar");
+  if (bar) bar.hidden = true;
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(ONBOARDING_KEY, "1");
+    }
+  } catch { /* storage unavailable */ }
+});
+
 // -------------------------------------------------------------- init ---
 
 for (const preset of PRESETS) {
@@ -506,3 +543,4 @@ const initMsg = loadInitialState();
 render();
 setStatus(initMsg);
 requestAnimationFrame(playheadLoop);
+initOnboarding();

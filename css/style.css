@@ -336,3 +336,63 @@ select:focus, input:focus, button:focus-visible {
   .shortcuts { display: none; }
   .track-vol { width: 32px; }
 }
+
+/* ------------------------------------------------- onboarding bar --- */
+
+.onboarding-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #1e3a5f;
+  border: 1px solid #3b82f6;
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.onboarding-bar[hidden] { display: none; }
+
+.onboarding-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.onboarding-step { color: var(--text); }
+
+.onboarding-step code {
+  background: #0f172a;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font: inherit;
+  color: var(--accent);
+}
+
+.onboarding-step kbd {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.onboarding-sep { color: var(--muted); }
+
+.onboarding-dismiss {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  flex: none;
+  line-height: 1;
+}
+
+.onboarding-dismiss:hover { color: var(--text); }

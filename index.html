@@ -20,6 +20,7 @@
       <label class="preset-label" for="presetSelect">Preset</label>
       <select id="presetSelect" aria-label="Load a preset song"></select>
       <button id="exportBtn" class="btn" title="Download the song as JSON">Export</button>
+      <button id="midiBtn" class="btn" title="Download the song as a MIDI file">MIDI</button>
       <button id="importBtn" class="btn" title="Load a song from a JSON file">Import</button>
       <input type="file" id="importFile" accept=".json,application/json" hidden>
       <button id="shareBtn" class="btn" title="Copy a link that contains this song">Share link</button>
@@ -64,6 +65,17 @@
     <button class="chip" data-formula="=repeat(C4,4)">=repeat(C4,4)</button>
     <button class="chip" data-formula="=invert()">=invert()</button>
     <button class="chip" data-formula="=clear()">=clear()</button>
+  </div>
+
+  <div id="onboardingBar" class="onboarding-bar" role="status" aria-label="Getting started tips" hidden>
+    <div class="onboarding-steps">
+      <span class="onboarding-step"><strong>1.</strong> Click any cell to toggle a note on or off.</span>
+      <span class="onboarding-sep" aria-hidden="true">·</span>
+      <span class="onboarding-step"><strong>2.</strong> Try <code>=euclid(5,16)</code> in the formula bar above.</span>
+      <span class="onboarding-sep" aria-hidden="true">·</span>
+      <span class="onboarding-step"><strong>3.</strong> Press <strong>Play</strong> (or <kbd>Space</kbd>) to hear it.</span>
+    </div>
+    <button id="onboardingDismiss" class="onboarding-dismiss" aria-label="Dismiss getting started tips">✕</button>
   </div>
 
   <main class="grid-wrap">

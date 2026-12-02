@@ -95,6 +95,40 @@ const DEFS = [
       arp: ["E4", "G4", "B4", "E5", "E4", "G4", "B4", "E5", "E4", "G4", "B4", "E5", "E4", "G4", "B4", "E5"],
     },
   },
+  {
+    id: "aurora-drift",
+    name: "Aurora Drift",
+    bpm: 68,
+    swing: 0,
+    description: "Slow ambient dreamscape in D major — wide pads, sparse kick, long melodic phrases.",
+    tracks: {
+      kick:  "x...............",
+      snare: "................",
+      hat:   "x.......x.......",
+      bass:  ["D2", null, null, null, null, null, null, null, "A1", null, null, null, null, null, null, null],
+      lead:  ["D4", null, null, null, "F#4", null, null, null, "A4", null, null, null, "E4", null, null, null],
+      pluck: [null, null, "A4", null, null, null, "D5", null, null, null, "F#4", null, null, null, "E4", null],
+      pad:   ["D3", null, null, null, null, null, null, null, "A2", null, null, null, null, null, null, null],
+      arp:   ["D4", "F#4", "A4", "D5", "D4", "F#4", "A4", "D5", "A3", "D4", "F#4", "A4", "A3", "D4", "F#4", "A4"],
+    },
+  },
+  {
+    id: "hyperfunk",
+    name: "Hyperfunk",
+    bpm: 142,
+    swing: 0.15,
+    description: "Fast G-minor funk — syncopated kick and snare, locked bass, quick-fire plucks.",
+    tracks: {
+      kick:  "x..x.x..x...x...",
+      snare: "....x..x....x..x",
+      hat:   "x.x.xxxx.x.xxxxx",
+      bass:  ["G1", null, "G1", null, "D2", null, "G1", null, "F1", null, "F1", null, "G1", null, "D2", null],
+      lead:  ["G4", null, null, "Bb4", null, "D5", null, null, "G4", null, "F4", null, "D4", null, null, null],
+      pluck: ["G4", "Bb4", null, "D5", null, "G4", "Bb4", null, "F4", null, "G4", null, "D4", "F4", null, null],
+      pad:   ["G2", null, null, null, null, null, null, null, "F2", null, null, null, null, null, null, null],
+      arp:   ["G4", "Bb4", "D5", "G5", "G4", "Bb4", "D5", "G5", "F4", "A4", "C5", "F5", "G4", "Bb4", "D5", "G5"],
+    },
+  },
 ];
 
 export const PRESETS = DEFS.map((def) => ({

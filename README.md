@@ -19,13 +19,17 @@ Web Audio API. No backend, no build step, no paid services, no accounts.
 - **Formula bar** — real spreadsheet formulas generate music:
   `=euclid(5,16)`, `=arp(C major)`, `=seq(C4 E4 G4)`,
   `=scale(A minor)`, `=rand(0.5)`, `=repeat(C4,4)`, `=shift(2)`,
-  `=invert()`, `=clear()`.
+  `=invert()`, `=clear()`, `=humanize(0.2)`, `=fill(C4,4)`.
 - **Live playback** — lookahead scheduler, BPM 60–180, swing, per-track
   mute/solo, master volume, playhead synced to the audio clock.
-- **4 built-in presets** — Midnight Drive, Ghost Waltz, Neon Rain,
-  Factory Funk.
+- **6 built-in presets** — Midnight Drive, Ghost Waltz, Neon Rain,
+  Factory Funk, Aurora Drift, Hyperfunk.
+- **MIDI export** — download the current song as a standard `.mid` file
+  (SMF format 0, GM drum channel, tempo meta-event).
 - **Save & share** — autosave to localStorage, JSON export/import, and
   shareable links that encode the whole song in the URL hash.
+- **First-run onboarding** — a dismissible three-step hint bar shown on
+  first load until dismissed (persisted in localStorage).
 - **Zero dependencies** — vanilla HTML/CSS/JS. Works offline after load.
 
 ## Quick start
@@ -55,6 +59,8 @@ in the formula bar and press Enter.
 | `=shift(2)` | Rotate the pattern 2 steps right |
 | `=invert()` | Flip every cell on/off |
 | `=clear()` | Empty the row |
+| `=humanize(0.2)` | Nudge each active cell's velocity by up to ±20% |
+| `=fill(C4,4)` | Alias for `=repeat` — place a note every 4th step |
 
 Formulas apply to the selected row. On drum tracks, `=seq` uses `x` / `.`
 tokens and melodic functions apply their rhythm with notes ignored. A bad
@@ -72,7 +78,7 @@ Static hosting only — no build step:
 ## Tests
 
 ```bash
-npm test   # 20 unit tests, Node built-in runner, zero dependencies
+npm test   # 42 unit tests, Node built-in runner, zero dependencies
 ```
 
 End-to-end smoke test (Playwright, local only — not a repo dependency):
@@ -94,7 +100,8 @@ js/
   state.js            State model, serialization, storage, URL hash
   formulas.js         Formula parser + pattern generators (DOM-free)
   audio.js            Web Audio synth voices + lookahead scheduler
-  presets.js          4 built-in songs
+  presets.js          6 built-in songs
+  midi.js             Standard MIDI File (SMF format 0) writer (DOM-free)
   app.js              UI wiring (the only DOM-touching module)
 tests/                Unit tests (node:test)
 scripts/              check-secrets.mjs (Kiro hook script)

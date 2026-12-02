@@ -72,3 +72,24 @@ small, well-scoped, and safe for an agent to implement against this spec:
       formulas + a random scale. _Requirement: 5.1_
 - [x] 17. Run the full test suite and the E2E smoke test via Kiro hooks and
       confirm both pass; record the results in `KIRO_USAGE.md`.
+
+## Phase 6 — MIDI export, new presets, and onboarding (2 December 2026)
+
+- [x] 18. MIDI export — `js/midi.js` (DOM-free SMF format-0 writer), "MIDI"
+      download button (`id="midiBtn"`) in the header next to Export. Drum
+      tracks to GM channel 10, melodic to channel 0, velocity clamped 1–127,
+      mute/solo respected, one 16th-step note duration, 14 unit tests in
+      `tests/midi.test.js`.
+      _Requirements: 5.x_
+- [x] 19. Two new presets (6 total) — "Aurora Drift" (68 BPM, sparse ambient
+      pad-driven, D major) and "Hyperfunk" (142 BPM, syncopated G-minor funk).
+      Both pass the existing preset validity test.
+      _Requirements: 5.1_
+- [x] 20. First-run onboarding hint bar — dismissible blue bar above the grid
+      (3 short steps: click cells / =euclid / Play or Space). Shown on first
+      load; dismissal persisted in localStorage under
+      `sheetsynth-onboarding-dismissed-v1`. Grid layout and cell count
+      unchanged.
+      _Requirements: 1.x_
+- [x] 21. Verification — 42 unit tests pass (`npm test`), 18 / 18 E2E checks
+      pass (zero page errors). README and KIRO_USAGE.md updated.
